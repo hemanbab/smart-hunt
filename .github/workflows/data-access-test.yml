@@ -1,0 +1,73 @@
+name: Data access test
+
+# Manual test only: checks whether GitHub's machines can reach the
+# Government of Canada open-data files Smart Hunt needs.
+# It downloads, measures and reports. It saves nothing to the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Try the three datasets
+        shell: python
+        run: |
+          import json, os, urllib.request
+
+          DATASETS = {
+              "NOC 2021": "1feee3b5-8068-4dbb-b361-180875837593",
+              "OaSIS": "eeb3e442-9f19-4d12-8b38-c488fe4f6e5e",
+              "Job Bank postings (monthly)": "ea639e28-c0fc-48bf-b5dd-b8899bd43072",
+          }
+          API = "https://open.canada.ca/data/api/action/package_show?id="
+          HEADERS = {"User-Agent": "smart-hunt-data-test (github.com/hemanbab/smart-hunt)"}
+          lines = ["# Data access test", ""]
+
+          def get(url, limit=None):
+              req = urllib.request.Request(url, headers=HEADERS)
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  data = r.read(limit) if limit else r.read()
+                  return r.status, r.geturl(), data
+
+          for label, ds_id in DATASETS.items():
+              lines.append(f"## {label}")
+              try:
+                  status, _, body = get(API + ds_id)
+                  pkg = json.loads(body)["result"]
+                  res = pkg.get("resources", [])
+                  lines.append(f"- Catalogue: HTTP {status}, '{pkg.get('title_translated', {}).get('en', pkg.get('title'))}', {len(res)} files listed")
+                  lines.append(f"- Licence: {pkg.get('license_title')}")
+                  # English CSV files only, newest first as listed
+                  csvs = [r for r in res if (r.get("format") or "").upper() == "CSV"
+                          and "en" in (r.get("language") or ["en"])]
+                  for r in csvs[:8]:
+                      name = r.get("name_translated", {}).get("en") or r.get("name")
+                      lines.append(f"  - listed: {name} | {r.get('url')}")
+                  if not csvs:
+                      lines.append("- No English CSV files listed")
+                      continue
+                  first = csvs[0]
+                  try:
+                      st, final_url, chunk = get(first["url"], limit=200_000)
+                      head = chunk.decode("utf-8-sig", errors="replace").splitlines()[:3]
+                      lines.append(f"- Download test (first 200 KB): HTTP {st}, served from {final_url.split('/')[2]}")
+                      lines.append("- First lines:")
+                      lines.append("```")
+                      lines.extend(h[:600] for h in head)
+                      lines.append("```")
+                  except Exception as e:
+                      lines.append(f"- Download FAILED: {type(e).__name__}: {e}")
+              except Exception as e:
+                  lines.append(f"- Catalogue FAILED: {type(e).__name__}: {e}")
+              lines.append("")
+
+          report = "\n".join(lines)
+          print(report)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(report + "\n")
