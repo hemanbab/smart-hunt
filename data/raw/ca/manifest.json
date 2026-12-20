@@ -1,0 +1,124 @@
+{
+  "fetched_at_utc": "2026-12-20T21:23:29Z",
+  "datasets": {
+    "noc2021": {
+      "dataset_id": "1feee3b5-8068-4dbb-b361-180875837593",
+      "title": "National Occupational Classification (NOC) 2021 Version 1.0",
+      "licence": "Open Government Licence - Canada",
+      "files": [
+        {
+          "file": "noc-2021-v1.0-classification-structure.csv",
+          "title": "National Occupational Classification (NOC) 2021 Version 1.0 - Classification structure",
+          "url": "https://www.statcan.gc.ca/en/subjects/standard/noc/2021/indexV1/noc-2021-v1.0-classification-structure.csv",
+          "bytes": 393951,
+          "sha256": "9d97fb39b9fceaeef3a10fe1ec719ad58f2af15810f80e004422dce3dd62bad6"
+        },
+        {
+          "file": "noc-2021-v1.0-elements.csv",
+          "title": "National Occupational Classification (NOC) 2021 Version 1.0 - Elements",
+          "url": "https://www.statcan.gc.ca/en/subjects/standard/noc/2021/indexV1/noc-2021-v1.0-elements.csv",
+          "bytes": 5129133,
+          "sha256": "50c3e31a90b0150cc5b8efd29ec020c2fd9ea5fc5b0a171ed65d3cd9a0abf32f"
+        }
+      ]
+    },
+    "oasis": {
+      "dataset_id": "eeb3e442-9f19-4d12-8b38-c488fe4f6e5e",
+      "title": "Occupational and Skills Information System (OaSIS) 2022 Version 1.0",
+      "licence": "Open Government Licence - Canada",
+      "files": [
+        {
+          "file": "lead-statement_oasis_2022_v1.0.csv",
+          "title": "Lead Statement 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/f1b0b3c4-8982-4104-ba96-794044ad65e8/download/lead-statement_oasis_2022_v1.0.csv",
+          "bytes": 179340,
+          "sha256": "8fae165db24c8fe5c64297a1660125fdf28cc279ccbcc977c6f27b48cb2dcd22"
+        },
+        {
+          "file": "workplaces-employers_oasis_2022_v1.0.csv",
+          "title": "Workplaces-Employers 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/c3e16f83-5d09-43be-b1b4-49526cc25ed8/download/workplaces-employers_oasis_2022_v1.0.csv",
+          "bytes": 232328,
+          "sha256": "740d3d0c8d7ee1e4a445455f21a31ba871a759c444b1174374c4327d83321768"
+        },
+        {
+          "file": "example-titles_oasis-2022_v1.0.csv",
+          "title": "Example Titles 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/266f49d4-59ba-4c50-8171-bc7fde509eda/download/example-titles_oasis-2022_v1.0.csv",
+          "bytes": 914150,
+          "sha256": "50c6ae74711d5a2211d9104e7721e80d3543452d3c50d7cc6b240d2f32de37d6"
+        },
+        {
+          "file": "main-duties_oasis-2022_v1.0.csv",
+          "title": "Main Duties 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/7453d044-7b41-44cc-b9c6-1112e9e886b5/download/main-duties_oasis-2022_v1.0.csv",
+          "bytes": 544329,
+          "sha256": "2397fe29ae94d0649d94e0e5bfaf46b4551ab4fc178b5aad59f09ba8c0590514"
+        },
+        {
+          "file": "employment-requirements_oasis_2022_v1.0.csv",
+          "title": "Employment Requirements 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/b12666f4-cba7-405e-9610-f36318e0f7d5/download/employment-requirements_oasis_2022_v1.0.csv",
+          "bytes": 350463,
+          "sha256": "78dc59bcb67f7090e789ff686597ed361f55c28b7e6add0842e8d0190590dd2a"
+        },
+        {
+          "file": "additional-information_oasis_2022_v1.0.csv",
+          "title": "Additional Information 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/0b56ac41-244f-40ca-8c52-a5e376d3e72a/download/additional-information_oasis_2022_v1.0.csv",
+          "bytes": 178108,
+          "sha256": "1ddd7312aece961833e9eaa38db7a4bb9bc1936e77f1bb04452e70fdc93ebe8f"
+        },
+        {
+          "file": "exclusions_oasis_2022_v1.0.csv",
+          "title": "Exclusions 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/1b620e35-a81b-4910-8876-7e83ae94dadf/download/exclusions_oasis_2022_v1.0.csv",
+          "bytes": 61538,
+          "sha256": "be233d9208a1d660a48598ddb03cb5a80c1ad06120038e7b46100766056b159d"
+        },
+        {
+          "file": "guide_oasis_2022_v1.0.csv",
+          "title": "Guide 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/dbc090d9-98ef-4d84-84c0-a2568f759756/download/guide_oasis_2022_v1.0.csv",
+          "bytes": 43473,
+          "sha256": "20cc536a1cebc7e8e8662f7be9595f08eb6e8e1a9b173bf682bf523215dbe944"
+        },
+        {
+          "file": "skills_oasis_2022_v1.0.csv",
+          "title": "Skills 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/34eecbcc-c3aa-4568-8715-c946de99df33/download/skills_oasis_2022_v1.0.csv",
+          "bytes": 96395,
+          "sha256": "96602c84862ba0f28ec45044502b198339535ecdc6cad2385d220fb6bb83bd18"
+        },
+        {
+          "file": "abilities_oasis_2022_v1.0.csv",
+          "title": "Abilities 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/e1d0f684-4f3d-4f6a-adc8-b3a9d0e120fd/download/abilities_oasis_2022_v1.0.csv",
+          "bytes": 126634,
+          "sha256": "4f90efb84a40f95a68a221becc8c8a957566f7d7363ab20f4d35ced28863712f"
+        },
+        {
+          "file": "personal-attributes_oasis_2022_v1.0.csv",
+          "title": "Personal Attributes 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/42a2b00e-94f3-4168-81c4-c8bf671e1562/download/personal-attributes_oasis_2022_v1.0.csv",
+          "bytes": 60875,
+          "sha256": "7c73e05ceaf5e67114aa92947d3e3fa90dd769d2b49f6455d1220afb896c757a"
+        },
+        {
+          "file": "workactivities_oasis_2022_v1.0.csv",
+          "title": "Work Activities 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/2315640d-6bb5-4914-9a46-e8226829e2c0/download/workactivities_oasis_2022_v1.0.csv",
+          "bytes": 109626,
+          "sha256": "d5bab5df6ee7928e34b22448ebf5ed10fc1daa29b511531182ec150176cb309f"
+        },
+        {
+          "file": "workcontext_oasis_2022_v1.0.csv",
+          "title": "Work Context 2022 v1.0",
+          "url": "https://open.canada.ca/data/dataset/eeb3e442-9f19-4d12-8b38-c488fe4f6e5e/resource/2eaf68a6-de91-4366-b3d0-d55f3732ec8c/download/workcontext_oasis_2022_v1.0.csv",
+          "bytes": 156980,
+          "sha256": "88aec5d53d17044f0817fd91702a18589d61d0725bd1823a04d0d6a9681f017a"
+        }
+      ]
+    }
+  }
+}
