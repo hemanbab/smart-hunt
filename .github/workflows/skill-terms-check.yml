@@ -41,22 +41,16 @@ jobs:
           # ---- O*NET: find the current text-database folder, then the two files
           onet = {}
           try:
-              import io, zipfile
+              import csv, io
               page = get("https://www.onetcenter.org/database.html")
-              links = sorted(set(re.findall(r'dl_files/database/[^"\' ]+', page)))
-              out.append("O*NET links found: " + ", ".join(links[:8]))
-              zips = [l for l in links if re.search(r"db_\d+_\d+_text\.zip$", l)]
-              zurl = "https://www.onetcenter.org/" + zips[0]
-              out.append(f"O*NET text database: {zurl}")
-              req = urllib.request.Request(zurl, headers=HEAD)
-              with urllib.request.urlopen(req, timeout=300) as r:
-                  z = zipfile.ZipFile(io.BytesIO(r.read()))
-              for fname in ["Technology Skills.txt", "Tools Used.txt"]:
-                  member = [n for n in z.namelist() if n.endswith("/" + fname) or n == fname][0]
-                  rows = z.read(member).decode("utf-8", "replace").splitlines()
-                  data = [r.split("\t") for r in rows[1:]]
-                  onet[fname] = data
-                  out.append(f"- {fname}: {len(data)} rows; columns: {rows[0]}")
+              m = re.search(r"dl_files/database/(db_\d+_\d+_csv)/", page)
+              folder = m.group(1)
+              out.append(f"O*NET release: {folder}")
+              for fname, csvname in [("Technology Skills.txt", "technology_skills.csv"), ("Tools Used.txt", "tools_used.csv")]:
+                  text = get(f"https://www.onetcenter.org/dl_files/database/{folder}/{csvname}")
+                  rows = list(csv.reader(io.StringIO(text)))
+                  out.append(f"- {csvname}: {len(rows)-1} rows; columns: {rows[0]}")
+                  onet[fname] = rows[1:]
           except Exception as e:
               out.append(f"O*NET FAILED: {type(e).__name__}: {e}")
           out.append("")
