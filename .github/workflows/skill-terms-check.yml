@@ -54,6 +54,7 @@ jobs:
               tech = [n for n in names if "technology" in n.lower() and "skill" in n.lower()]
               tools = [n for n in names if "tools" in n.lower() and "used" in n.lower()]
               out.append(f"zip members matched: {tech} {tools}")
+              out.append("all zip members: " + ", ".join(n.split("/")[-1] for n in names))
               for fname, member in [("Technology Skills.txt", tech[0]), ("Tools Used.txt", tools[0])]:
                   rows = list(csv.reader(io.StringIO(z.read(member).decode("utf-8", "replace"))))
                   out.append(f"- {member}: {len(rows)-1} rows; columns: {rows[0]}")
