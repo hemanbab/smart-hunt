@@ -46,14 +46,17 @@ jobs:
               m = re.search(r"dl_files/database/(db_\d+_\d+_csv)/", page)
               folder = m.group(1)
               out.append(f"O*NET release: {folder}")
-              found = sorted(set(re.findall(r"dl_files/database/" + folder + r"/([a-z_]+\.csv)", page)))
-              tech = [f for f in found if "technology" in f and "skill" in f]
-              tools = [f for f in found if "tools" in f and "used" in f]
-              out.append(f"tech/tools files: {tech} {tools}")
-              for fname, csvname in [("Technology Skills.txt", tech[0]), ("Tools Used.txt", tools[0])]:
-                  text = get(f"https://www.onetcenter.org/dl_files/database/{folder}/{csvname}")
-                  rows = list(csv.reader(io.StringIO(text)))
-                  out.append(f"- {csvname}: {len(rows)-1} rows; columns: {rows[0]}")
+              import zipfile
+              req = urllib.request.Request(f"https://www.onetcenter.org/dl_files/database/{folder}.zip", headers=HEAD)
+              with urllib.request.urlopen(req, timeout=300) as r:
+                  z = zipfile.ZipFile(io.BytesIO(r.read()))
+              names = z.namelist()
+              tech = [n for n in names if "technology" in n.lower() and "skill" in n.lower()]
+              tools = [n for n in names if "tools" in n.lower() and "used" in n.lower()]
+              out.append(f"zip members matched: {tech} {tools}")
+              for fname, member in [("Technology Skills.txt", tech[0]), ("Tools Used.txt", tools[0])]:
+                  rows = list(csv.reader(io.StringIO(z.read(member).decode("utf-8", "replace"))))
+                  out.append(f"- {member}: {len(rows)-1} rows; columns: {rows[0]}")
                   onet[fname] = rows[1:]
           except Exception as e:
               out.append(f"O*NET FAILED: {type(e).__name__}: {e}")
