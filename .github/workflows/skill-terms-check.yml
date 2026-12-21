@@ -46,7 +46,11 @@ jobs:
               m = re.search(r"dl_files/database/(db_\d+_\d+_csv)/", page)
               folder = m.group(1)
               out.append(f"O*NET release: {folder}")
-              for fname, csvname in [("Technology Skills.txt", "technology_skills.csv"), ("Tools Used.txt", "tools_used.csv")]:
+              found = sorted(set(re.findall(r"dl_files/database/" + folder + r"/([a-z_]+\.csv)", page)))
+              tech = [f for f in found if "technology" in f and "skill" in f]
+              tools = [f for f in found if "tools" in f and "used" in f]
+              out.append(f"tech/tools files: {tech} {tools}")
+              for fname, csvname in [("Technology Skills.txt", tech[0]), ("Tools Used.txt", tools[0])]:
                   text = get(f"https://www.onetcenter.org/dl_files/database/{folder}/{csvname}")
                   rows = list(csv.reader(io.StringIO(text)))
                   out.append(f"- {csvname}: {len(rows)-1} rows; columns: {rows[0]}")
