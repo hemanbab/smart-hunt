@@ -1,0 +1,89 @@
+name: Skill terms coverage check
+
+# Research test only: checks whether O*NET (Technology Skills, Tools Used)
+# and ESCO contain a sample of technical terms. Reports; saves nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check terms
+        shell: python
+        run: |
+          import json, os, re, urllib.parse, urllib.request
+
+          TERMS = {
+              "APQP": ["apqp", "advanced product quality planning"],
+              "PPAP": ["ppap", "production part approval"],
+              "DFMEA / FMEA": ["fmea", "failure mode"],
+              "GD&T": ["gd&t", "geometric dimensioning"],
+              "FEA": ["finite element"],
+              "SolidWorks": ["solidworks"],
+              "CATIA": ["catia"],
+              "Python": ["python"],
+              "PLC": ["plc", "programmable logic controller"],
+              "Forklift": ["forklift"],
+          }
+          HEAD = {"User-Agent": "smart-hunt-research (github.com/hemanbab/smart-hunt)"}
+          out = ["# Skill terms coverage check", ""]
+
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=HEAD), timeout=120) as r:
+                  return r.read().decode("utf-8", "replace")
+
+          # ---- O*NET: find the current text-database folder, then the two files
+          onet = {}
+          try:
+              page = get("https://www.onetcenter.org/database.html")
+              m = re.search(r"dl_files/database/(db_\d+_\d+_text)", page)
+              folder = m.group(1)
+              out.append(f"O*NET release folder: {folder}")
+              for fname in ["Technology Skills.txt", "Tools Used.txt"]:
+                  url = f"https://www.onetcenter.org/dl_files/database/{folder}/" + urllib.parse.quote(fname)
+                  rows = get(url).splitlines()
+                  header = rows[0].split("\t")
+                  ex = header.index("Example")
+                  data = [r.split("\t") for r in rows[1:]]
+                  onet[fname] = data
+                  out.append(f"- {fname}: {len(data)} rows")
+          except Exception as e:
+              out.append(f"O*NET FAILED: {type(e).__name__}: {e}")
+          out.append("")
+
+          out.append("| Term | O*NET Technology Skills | O*NET Tools Used | ESCO skills |")
+          out.append("|---|---|---|---|")
+          for label, keys in TERMS.items():
+              cells = []
+              for fname in ["Technology Skills.txt", "Tools Used.txt"]:
+                  hits = set()
+                  for row in onet.get(fname, []):
+                      if len(row) > 2 and any(k in row[2].lower() for k in keys):
+                          hits.add(row[2])
+                  occs = len({row[0] for row in onet.get(fname, []) if len(row) > 2 and any(k in row[2].lower() for k in keys)})
+                  cells.append(f"{len(hits)} names, {occs} occupations: " + "; ".join(sorted(hits)[:3]) if hits else "none")
+              esco = []
+              for k in keys:
+                  try:
+                      q = urllib.parse.urlencode({"text": k, "type": "skill", "language": "en", "limit": 5})
+                      res = json.loads(get("https://ec.europa.eu/esco/api/search?" + q))
+                      for r in res.get("_embedded", {}).get("results", []):
+                          t = r.get("title", "")
+                          if any(kk in t.lower() for kk in keys):
+                              esco.append(t)
+                  except Exception as e:
+                      esco.append(f"ERROR {type(e).__name__}")
+              esco = sorted(set(esco))
+              cells.append("; ".join(esco[:4]) if esco else "none")
+              out.append(f"| {label} | " + " | ".join(cells) + " |")
+
+          text = "\n".join(out)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(text + "\n")
