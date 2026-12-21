@@ -51,14 +51,16 @@ jobs:
               with urllib.request.urlopen(req, timeout=300) as r:
                   z = zipfile.ZipFile(io.BytesIO(r.read()))
               names = z.namelist()
-              tech = [n for n in names if "technology" in n.lower() and "skill" in n.lower()]
+              tech = [n for n in names if n.endswith("software_skills.csv") or ("technology" in n.lower() and "skill" in n.lower())]
               tools = [n for n in names if "tools" in n.lower() and "used" in n.lower()]
               out.append(f"zip members matched: {tech} {tools}")
-              out.append("all zip members: " + ", ".join(n.split("/")[-1] for n in names))
-              for fname, member in [("Technology Skills.txt", tech[0]), ("Tools Used.txt", tools[0])]:
+              for fname, member in [("Technology Skills.txt", tech[0])] + ([("Tools Used.txt", tools[0])] if tools else []):
                   rows = list(csv.reader(io.StringIO(z.read(member).decode("utf-8", "replace"))))
                   out.append(f"- {member}: {len(rows)-1} rows; columns: {rows[0]}")
-                  onet[fname] = rows[1:]
+                  hdr = [h.strip().lower() for h in rows[0]]
+                  col = next((i for i, h in enumerate(hdr) if h in ("example", "software", "software skill", "technology skill")), 2)
+                  out.append(f"  matching on column: {rows[0][col]}")
+                  onet[fname] = [[r[0], r[1] if len(r) > 1 else "", r[col] if len(r) > col else ""] for r in rows[1:]]
           except Exception as e:
               out.append(f"O*NET FAILED: {type(e).__name__}: {e}")
           out.append("")
