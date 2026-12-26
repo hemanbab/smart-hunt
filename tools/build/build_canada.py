@@ -10,6 +10,10 @@ Reads the raw government files in data/raw/ca/ (fetched by the
 Sources (see data/ca/SOURCES.md for the credit lines):
   NOC 2021 Version 1.0 - Statistics Canada
   OaSIS 2022 Version 1.0 - Employment and Social Development Canada
+  NOC 2016 V1.3 -> NOC 2021 V1.0 and NOC 2016 V1.3 -> SOC 2018 (US)
+    correspondence tables - Statistics Canada
+  O*NET 31.x Database, software_skills.csv - U.S. Department of Labor,
+    Employment and Training Administration (USDOL/ETA), CC BY 4.0
 
 Run:  python3 tools/build/build_canada.py
 The text normaliser below (normalise/stem) is mirrored in the app's
@@ -65,8 +69,12 @@ def terms(text):
 
 # ---------- helpers ----------
 def read_csv(path):
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.reader(f))
+    raw = open(path, "rb").read()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252")
+    rows = list(csv.reader(text.splitlines()))
     header = [h.strip() for h in rows[0]]
     return [dict(zip(header, (c.strip() for c in r))) for r in rows[1:] if any(r)]
 
@@ -168,6 +176,93 @@ def main():
         n = counts.get(code, 0)
         rec["skills"] = [round(v / n, 1) for v in sums[code]] if n else []
 
+
+    # --- US O*NET software terms, linked through Statistics Canada crosswalks ---
+    # NOC 2021 -> NOC 2016 V1.3 -> SOC 2018 (US) -> O*NET-SOC occupations.
+    # These are hints from US data, kept separate from the Canadian fields.
+    cw = os.path.join(RAW, "crosswalk")
+    onet_dir = os.path.join(ROOT, "data", "raw", "us", "onet")
+    onet_version = None
+    software_terms = []
+    if os.path.isdir(cw) and os.path.isdir(onet_dir):
+        n21_to_16 = defaultdict(set)
+        for r in read_csv(os.path.join(cw, "noc2016_noc2021.csv")):
+            a, b = r.get("NOC 2016 V1.3 Code", ""), r.get("NOC 2021 V1.0 Code", "")
+            if a and b:
+                n21_to_16[b].add(a)
+        n16_to_soc = defaultdict(set)
+        partial = set()
+        for r in read_csv(os.path.join(cw, "noc2016_soc2018.csv")):
+            a = r.get("NOC 2016  Version 1.3 Code") or r.get("NOC 2016 Version 1.3 Code", "")
+            soc = r.get("SOC 2018 (US) Code", "")
+            if a and soc:
+                n16_to_soc[a].add(soc)
+                if r.get("Partial"):
+                    partial.add((a, soc))
+        soc_to_onet = defaultdict(set)
+        term_info = {}
+        onet_terms = defaultdict(set)
+        for r in read_csv(os.path.join(onet_dir, "software_skills.csv")):
+            code, term = r["O*NET-SOC Code"], clean(r["Workplace Example"])
+            if not term:
+                continue
+            soc_to_onet[code[:7]].add(code)
+            onet_terms[code].add(term)
+            info = term_info.setdefault(term, {"cat": clean(r["Element Name"]), "hot": False})
+            info["hot"] = info["hot"] or r.get("Hot Technology") == "Y"
+        mpath = os.path.join(onet_dir, "manifest.json")
+        if os.path.exists(mpath):
+            with open(mpath, encoding="utf-8") as f:
+                onet_version = json.load(f).get("database_version")
+        import math
+        links = {}
+        support_by_occ = {}
+        for code in occ:
+            n16 = sorted(n21_to_16.get(code, ()))
+            socs = sorted(set().union(*[n16_to_soc[x] for x in n16])) if n16 else []
+            onets = sorted(set().union(*[soc_to_onet[s] for s in socs])) if socs else []
+            support = defaultdict(int)
+            for o in onets:
+                for t in onet_terms[o]:
+                    support[t] += 1
+            links[code] = (n16, socs, onets)
+            support_by_occ[code] = support
+        # How many Canadian occupations each term is linked to: common office
+        # software (Excel, Outlook) is linked to nearly all of them, so it
+        # ranks below terms that are distinctive for the occupation.
+        term_df = defaultdict(int)
+        for support in support_by_occ.values():
+            for t in support:
+                term_df[t] += 1
+        n_occ = len(occ)
+        software_terms = []
+        index_of = {}
+
+        def term_index(t):
+            if t not in index_of:
+                index_of[t] = len(software_terms)
+                software_terms.append({"t": t, "cat": term_info[t]["cat"], "hot": term_info[t]["hot"],
+                                       "occupations": term_df[t]})
+            return index_of[t]
+
+        for code, rec in occ.items():
+            n16, socs, onets = links[code]
+            support = support_by_occ[code]
+            def score(t):
+                return (support[t] / max(len(onets), 1)) * math.log(n_occ / term_df[t])
+            ranked = sorted(support, key=lambda t: (-score(t), not term_info[t]["hot"], t.lower()))
+            rec["us_link"] = {
+                "noc2016": n16,
+                "soc2018": socs,
+                "onet": onets,
+                "partial": any((x, s) in partial for x in n16 for s in socs),
+            }
+            # [term index, how many linked O*NET occupations list it], most
+            # distinctive first; terms themselves are stored once in software_terms
+            rec["software"] = [[term_index(t), support[t]] for t in ranked]
+    else:
+        print("NOTE: crosswalk or O*NET files missing; software terms skipped")
+
     # --- keyword statistics: in how many occupations each term appears ---
     df = defaultdict(int)
     for rec in occ.values():
@@ -186,12 +281,15 @@ def main():
     meta = {
         "pack": "ca",
         "sources": ["NOC 2021 Version 1.0 (Statistics Canada)",
-                    "OaSIS 2022 Version 1.0 (Employment and Social Development Canada)"],
+                    "OaSIS 2022 Version 1.0 (Employment and Social Development Canada)",
+                    "NOC 2016 V1.3 - NOC 2021 V1.0 and NOC 2016 V1.3 - SOC 2018 (US) correspondence tables (Statistics Canada)",
+                    f"O*NET {onet_version or '?'} Database (USDOL/ETA), software_skills, CC BY 4.0"],
         "raw_fetched_at_utc": fetched,
         "normaliser_version": NORMALISER_VERSION,
     }
     with open(os.path.join(OUT, "occupations.json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "skill_names": skill_names,
+                   "software_terms": software_terms,
                    "occupations": list(occ.values())},
                   f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "keywords.json"), "w", encoding="utf-8") as f:
@@ -202,7 +300,8 @@ def main():
     n_titles = sum(len(r["titles"]) for r in occ.values())
     n_duties = sum(len(r["duties"]) for r in occ.values())
     missing = [c for c, r in occ.items() if not r["duties"] or not r["titles"]]
-    print(f"occupations: {len(occ)}  titles: {n_titles}  duties: {n_duties}  terms: {len(df)}")
+    n_sw = sum(1 for r in occ.values() if r.get("software"))
+    print(f"occupations: {len(occ)}  titles: {n_titles}  duties: {n_duties}  terms: {len(df)}  with US software terms: {n_sw}")
     if missing:
         print(f"WARNING: {len(missing)} occupations lack titles or duties: {missing[:10]}")
 
