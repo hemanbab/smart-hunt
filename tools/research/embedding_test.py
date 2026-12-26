@@ -82,17 +82,35 @@ def main():
                "all-MiniLM-L6-v2": "sentence-transformers/all-MiniLM-L6-v2",
                "bge-small-en-v1.5": "BAAI/bge-small-en-v1.5"}
     results = {}
+    rankings = {}
     for name, model_id in methods.items():
         model, cache = (TextEmbedding(model_name=model_id), {}) if model_id else (None, {})
         rows, hits = [], 0
         for line, expected in TESTS:
             ranked = keyword_rank(occs, line) if model is None else embed_rank(model, occs, line, cache)
+            rankings.setdefault(name, []).append(ranked)
             top = ranked[:TOP]
             hit = bool(expected & set(top))
             hits += hit
             first = next((i + 1 for i, c in enumerate(ranked) if c in expected), None)
             rows.append((line, hit, first, top[0]))
         results[name] = (hits, rows, cache.get("secs"))
+    # Hybrid: reciprocal rank fusion of keywords + each embedding model
+    for emb in ["all-MiniLM-L6-v2", "bge-small-en-v1.5"]:
+        name = f"keywords + {emb}"
+        rows, hits = [], 0
+        for i, (line, expected) in enumerate(TESTS):
+            score = defaultdict(float)
+            for m in ["keywords", emb]:
+                for r, c in enumerate(rankings[m][i]):
+                    score[c] += 1 / (60 + r + 1)
+            ranked = sorted(score, key=lambda c: -score[c])
+            top = ranked[:TOP]
+            hit = bool(expected & set(top))
+            hits += hit
+            first = next((k + 1 for k, c in enumerate(ranked) if c in expected), None)
+            rows.append((line, hit, first, top[0]))
+        results[name] = (hits, rows, None)
     out.append("| Method | Hits (top 5) | Time to embed 6,300 official lines |")
     out.append("|---|---|---|")
     for name, (hits, rows, secs) in results.items():
