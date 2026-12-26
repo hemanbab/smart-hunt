@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-12-26T16:46:47+00:00",
+  "publisher": "Statistics Canada",
+  "licence": "Statistics Canada Open Licence",
+  "files": [
+    {
+      "file": "noc2016_noc2021.csv",
+      "bytes": 94472,
+      "sha256": "38675f00f9cafdd88e5dd8004016e57c49fbd6504eb0cfb482f759e4c9399064",
+      "url": "https://www.statcan.gc.ca/en/statistical-programs/document/noc2016v1_3-noc2021v1_0-eng.csv",
+      "source_page": "https://www.statcan.gc.ca/en/statistical-programs/document/noc2016v1_3-noc2021v1_0"
+    },
+    {
+      "file": "noc2016_soc2018.csv",
+      "bytes": 200746,
+      "sha256": "a00cd35da714dca5ae2cfc9964d31581f487ae573e31087e4ea2ae5a9d4fa4ec",
+      "url": "https://www.statcan.gc.ca/en/statistical-programs/document/noc2016v1_3-soc2018us-eng.csv",
+      "source_page": "https://www.statcan.gc.ca/en/statistical-programs/document/noc2016v1_3-soc2018US"
+    }
+  ]
+}

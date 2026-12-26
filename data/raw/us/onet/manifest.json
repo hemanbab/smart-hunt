@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-12-26T16:46:47+00:00",
+  "publisher": "O*NET Resource Center, U.S. Department of Labor, Employment and Training Administration",
+  "database_version": "31.1",
+  "licence": "CC BY 4.0",
+  "zip_url": "https://www.onetcenter.org/dl_files/database/db_31_1_csv.zip",
+  "files": [
+    {
+      "file": "software_skills.csv",
+      "bytes": 3554236,
+      "sha256": "74d3f02019cac94044b066a70c04acad15e051d8921516d78f63f5c4124d393a",
+      "zip_member": "db_31_1_csv/software_skills.csv"
+    },
+    {
+      "file": "occupation_data.csv",
+      "bytes": 268030,
+      "sha256": "a09eae1d6609686e44e05b7290993a1c8b523d8ca224bc0eedc194c855c3ee02",
+      "zip_member": "db_31_1_csv/occupation_data.csv"
+    }
+  ]
+}
