@@ -3,7 +3,9 @@ name: Fetch Canada data
 # Downloads the NOC 2021 and OaSIS open-data files (English CSVs) from the
 # Government of Canada into data/raw/ca/, writes a manifest of what was
 # fetched, rebuilds the app files in data/ca/, and commits the result. Run it by hand from the
-# Actions tab. Job Bank postings are NOT fetched (bookmarked for later).
+# Actions tab. Also downloads the Statistics Canada NOC crosswalks and the
+# O*NET software terms (tools/build/fetch_crosswalks.py).
+# Job Bank postings are NOT fetched (bookmarked for later).
 
 on:
   workflow_dispatch:
@@ -91,6 +93,9 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
               f.write(text + "\n")
 
+      - name: Download crosswalks and O*NET software terms
+        run: python3 tools/build/fetch_crosswalks.py
+
       - name: Build the app data from the raw files
         run: python3 tools/build/build_canada.py
 
@@ -98,10 +103,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/ca data/ca
+          git add data/raw data/ca
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Refresh Canada data (NOC 2021, OaSIS)"
+            git commit -m "Refresh data (NOC 2021, OaSIS, crosswalks, O*NET)"
             git push
           fi
